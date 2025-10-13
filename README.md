@@ -4,7 +4,7 @@ This project turns a webcam into a simple meteor detector. It watches the night 
 
 You can run it in two ways:
 - Local model (no internet after setup): `detector.py` uses a YOLO model in ONNX format on your machine.
-- Cloud model (internet required): `winMDL.py` sends frames to a hosted model API on Roboflow and gets predictions back.
+- Cloud model (internet required): `winMDL.py` sends frames to a hosted model API (tested for Roboflow, easily adaptable) and returns inference results.
 
 No computer vision background needed. Follow the steps below and you’ll be set.
 
@@ -13,40 +13,16 @@ No computer vision background needed. Follow the steps below and you’ll be set
 - It checks each frame for patterns that look like meteors.
 - When a meteor is detected, it starts an “event”: it includes a few frames from before the meteor appeared and keeps recording a bit after it disappears, then saves the whole event as a video.
 - You can stop the app any time by pressing the `q` key in the video window.
+- You will need at least python 3.9+
 
-## What you need
-- Laptop with a built-in or USB webcam
-- Python 3.9+ installed
-- Internet connection if you plan to use the cloud model (`winMDL.py`)
-
-## Setup (Windows, zsh)
-It’s best to use a virtual environment so your Python packages don’t conflict with other projects.
-
-```bash
-# From the project folder
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-
-# Core packages used by the two scripts
-pip install opencv-python numpy onnxruntime inference-sdk
-```
 
 Grant camera access to the terminal or VS Code when prompted. If you don’t see a prompt:
 - System Settings → Privacy & Security → Camera → enable your Terminal and/or Visual Studio Code.
 
 ## Option A: Run the local model (detector.py)
-This uses an ONNX model file named `yolov5s.onnx` and runs entirely on your computer.
+This uses an ONNX model file named `yolov5s.onnx` and runs entirely on your computer. If you are not a part of TJHSST astronomy, you will not be able to use this method.
 
-1) Get the model file (one-time):
-- Train a YOLOv5 ONNX model (e.g., “yolov5s.onnx”) to detect meteors. Save it in the project folder and name it exactly `yolov5s.onnx`.
-- If you don’t have a model handy, prefer Option B first (cloud model) which doesn’t require a local model file (and is already trained).
 
-2) Run it:
-```bash
-# From the project folder, with your venv activated
-python detector.py
-```
 What you’ll see:
 - A window titled “Webcam”. Press `q` to quit.
 - When a meteor-like object is detected, the app saves a clip in `videos/`.
@@ -77,12 +53,6 @@ What you’ll see:
 - Both scripts create a `videos/` folder in the project directory and save event clips as `.mp4` files.
 - Filenames include timestamps, e.g., `20250101-235959.mp4` or `meteor_20250101_235959.mp4`.
 
-## How detection works (no math)
-- “Frames” are just single images from the webcam.
-- The model looks for patterns in each frame that match “meteor-like” examples it learned earlier.
-- A “confidence” is a score from 0 to 1—higher means the model is more sure. The local script uses a threshold (default 0.5). If the score is higher, it counts as a detection.
-- Bounding boxes are green rectangles around things the model thinks are meteors.
-- Pre- and post-buffers make sure the saved clip shows what happened just before and just after the detection, so you don’t miss context.
 
 ## Tuning behavior
 - Local (`detector.py`):
@@ -92,12 +62,6 @@ What you’ll see:
 - Cloud (`winMDL.py`):
   - Motion gating to save API calls: `MOTION_THRESHOLD_VALUE` and `MOTION_PIXEL_THRESHOLD` control when cloud inference runs.
   - Pre/post frames: `PRE_EVENT_FRAMES`, `POST_EVENT_FRAMES`.
-
-## Troubleshooting
-- “Error: Unable to open webcam.”
-  - Close other apps using the camera.
-  - Check camera permissions.
-  - Try a different camera index in the code: `cv2.VideoCapture(1)` or `2`.
 
 - “onnxruntime provider” error
   - Edit `detector.py` to use CPU only: `providers = ['CPUExecutionProvider']`.
@@ -115,8 +79,5 @@ What you’ll see:
 - The cloud option sends frames over the internet—use only if you’re comfortable with that.
 - Long runs can create many video files; check your disk space in `videos/`.
 
-## Quick choices
-- Want the simplest path? Try the cloud version first: `python winMDL.py`.
-- Want offline detection or no internet usage? Use the local version with a `yolov5s.onnx` model: `python detector.py`.
 
 Enjoy exploring the night sky! I hope you all continue to use and improve this over the years.
