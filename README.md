@@ -1,4 +1,4 @@
-# winMDL — Simple Meteor Detector (Webcam)
+# winMDL
 
 This project turns a webcam into a simple meteor detector. It watches the night sky through your camera, and when it “sees” something that looks like a meteor, it records a short video clip of the event and saves it in a `videos/` folder.
 
@@ -6,11 +6,9 @@ You can run it in two ways:
 - Local model (no internet after setup): `detector.py` uses a YOLO model in ONNX format on your machine.
 - Cloud model (internet required): `winMDL.py` sends frames to a hosted model API (tested for Roboflow, easily adaptable) and returns inference results.
 
-No computer vision background needed. Follow the steps below and you’ll be set.
 
 ## What it does
-- The app reads images from your webcam many times per second (these are called “frames”).
-- It checks each frame for patterns that look like meteors.
+- The app reads images from your webcam, then it checks each frame for patterns that look like meteors.
 - When a meteor is detected, it starts an “event”: it includes a few frames from before the meteor appeared and keeps recording a bit after it disappears, then saves the whole event as a video.
 - You can stop the app any time by pressing the `q` key in the video window.
 - You will need at least python 3.9+
@@ -20,7 +18,7 @@ Grant camera access to the terminal or VS Code when prompted. If you don’t see
 - System Settings → Privacy & Security → Camera → enable your Terminal and/or Visual Studio Code.
 
 ## Option A: Run the local model (detector.py)
-This uses an ONNX model file named `yolov5s.onnx` and runs entirely on your computer. If you are not a part of TJHSST astronomy, you will not be able to use this method.
+This uses an ONNX model file named `yolov5s.onnx` and runs entirely on your computer. If you are not a part of TJHSST astronomy, you will not be able to use this method, and you will have to find your own model. 
 
 
 What you’ll see:
@@ -35,10 +33,9 @@ Notes for macOS:
   The app will still work—just on the CPU.
 
 ## Option B: Run the cloud model (winMDL.py)
-This version sends a resized frame to a hosted model and draws a green box when a meteor is detected. It also buffers “before” and “after” frames so the saved clip includes the full event.
 
 1) Internet + API key:
-- `winMDL.py` is configured with a demo API key and model ID for quick testing. You can replace them with your own credentials later if you have a Roboflow account. These SHOULD work for the next couple of years (while I have a student account...)
+- `winMDL.py` is configured with a demo API key and model ID for quick testing. You can replace them with your own credentials later if you have a Roboflow account. These SHOULD work for the next couple of years (while I have a student account...). Of course, again, if you are not a part of TJHSST astronomy, you cannot access these credentials.
 
 2) Run it:
 ```bash
